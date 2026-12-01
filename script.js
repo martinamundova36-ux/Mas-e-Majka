@@ -37,3 +37,17 @@
 
 /* Accessible gallery lightbox for existing gallery photos */
 ;(()=>{if(!document.body.classList.contains('inner-luxury'))return;const imgs=[...document.querySelectorAll('.luxury-gallery .luxury-photo img')];if(!imgs.length)return;const overlay=document.createElement('div');overlay.className='gallery-lightbox';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',document.documentElement.lang==='en'?'Enlarged gallery photo':'Zväčšená fotografia');const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label',document.documentElement.lang==='en'?'Close photo':'Zavrieť fotografiu');const large=document.createElement('img');overlay.append(close,large);document.body.append(overlay);let previous=null;const hide=()=>{overlay.hidden=true;document.body.style.overflow='';large.removeAttribute('src');if(previous)previous.focus()};close.addEventListener('click',hide);overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});document.addEventListener('keydown',e=>{if(overlay.hidden)return;if(e.key==='Escape')hide();if(e.key==='Tab'){e.preventDefault();close.focus()}});imgs.forEach(img=>{const trigger=document.createElement('button');trigger.type='button';trigger.className='gallery-lightbox-trigger';trigger.setAttribute('aria-label',(document.documentElement.lang==='en'?'Enlarge photo: ':'Zväčšiť fotografiu: ')+img.alt);img.parentNode.insertBefore(trigger,img);trigger.append(img);trigger.addEventListener('click',()=>{previous=trigger;large.src=img.src;large.alt=img.alt;overlay.hidden=false;document.body.style.overflow='hidden';close.focus()})})})();
+
+;(() => {
+  const addAdminCredit = () => {
+    const footer = document.querySelector('footer');
+    if (!footer || footer.querySelector('.website-admin-credit')) return;
+    const credit = document.createElement('p');
+    credit.className = 'wrap website-admin-credit';
+    credit.style.cssText = 'font-size:.82rem;margin-block:0;padding-bottom:16px';
+    credit.textContent = document.documentElement.lang === 'en' ? 'Website administrator: Martina Mundová' : 'Správca webu / administrátor: Martina Mundová';
+    footer.appendChild(credit);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addAdminCredit, {once:true});
+  else addAdminCredit();
+})();
