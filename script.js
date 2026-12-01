@@ -46,6 +46,11 @@
     credit.className = 'wrap website-admin-credit';
     credit.style.cssText = 'font-size:.82rem;margin-block:0;padding-bottom:16px';
     credit.textContent = document.documentElement.lang === 'en' ? 'Website administrator: Martina Mundová' : 'Správca webu / administrátor: Martina Mundová';
+    credit.appendChild(document.createTextNode(' · '));
+    const email = document.createElement('a');
+    email.href = 'mailto:info@webu.sk';
+    email.textContent = 'info@webu.sk';
+    credit.appendChild(email);
     footer.appendChild(credit);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addAdminCredit, {once:true});
