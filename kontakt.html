@@ -24,11 +24,12 @@
 <body class="inner-luxury"><a class="skip" href="#obsah">Preskočiť na obsah</a>
 <header class="header"><div class="wrap nav"><a class="brand" href="index.html"><span class="flower"><svg class="lotus-icon" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 43C22 32 22 18 32 5c10 13 10 27 0 38Z"/><path d="M32 43C18 41 9 31 8 17c13 2 23 10 24 26Z"/><path d="M32 43c14-2 23-12 24-26-13 2-23 10-24 26Z"/><path d="M32 43C19 47 9 42 3 32c12-4 22-1 29 11Z"/><path d="M32 43c13 4 23-1 29-11-12-4-22-1-29 11Z"/></svg></span><span>Masáže <em>Majka</em></span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Otvoriť menu">☰</button><nav id="navigation" aria-label="Hlavná navigácia"><a href="o-mne.html">O mne</a><a href="masaze.html">Masáže a cenník</a><a href="galeria.html">Galéria</a><a href="blog.html">Blog</a><a href="kontakt.html">Kontakt</a><span class="language-switch" aria-label="Language"><span aria-current="page">SK</span> <span aria-hidden="true">|</span> <a lang="en" href="en/kontakt.html">EN</a></span></nav></div></header>
 <main id="obsah"><section class="section contact-section" id="kontakt"><div class="wrap"><p class="eyebrow">KONTAKT</p><h1 class="page-title">Teším sa <i>na vás.</i></h1><div class="contact-grid"><div><span class="contact-label">KDE MA NÁJDETE</span><h2 class="contact-heading">Tomášikova 34<br>821 01 Bratislava</h2><p>Areál Hotela Student House<br>Parkovanie: 2 € / hod., od 11:00 do 14:00 zdarma</p><a class="underlink" href="https://www.google.com/maps/search/?api=1&query=Tom%C3%A1%C5%A1ikova+34+Bratislava" target="_blank" rel="noopener noreferrer">Otvoriť mapu →</a></div><div><span class="contact-label">OBJEDNÁVANIE</span><h2 class="contact-heading">Termíny podľa dohody</h2><p><strong>Bez pevne stanovených otváracích hodín.</strong> Masáže poskytujem na základe individuálnej objednávky a vzájomnej dohody o termíne.</p><p style="margin-top:14px;font-size:.92rem">Termín si dohodnite priamo so mnou telefonicky alebo e-mailom.</p></div><div><span class="contact-label">ZAVOLAJTE MI</span><h2 class="contact-heading"><a href="tel:+421948669477">+421 948 669 477</a></h2><p style="margin-top:14px"><a class="underlink" href="https://wa.me/421948669477?text=Dobr%C3%BD%20de%C5%88%2C%20chcela%20by%20som%20sa%20objedna%C5%A5%20na%20mas%C3%A1%C5%BE." target="_blank" rel="noopener noreferrer">Napíšte mi cez WhatsApp ↗</a></p><span class="contact-label">NAPÍŠTE MI</span><p>majahulmanova@gmail.com</p></div></div><section class="form-panel" style="margin-block:32px" aria-labelledby="appointment-title">
-  <h2 id="appointment-title" style="scroll-margin-top:120px">Žiadosť o termín</h2>
+  <h2 id="appointment-title" style="scroll-margin-top:120px">Žiadosť o termín alebo darčekový poukaz</h2>
   <form id="appointment-request" method="dialog" aria-describedby="appointment-info">
-    <label for="appointment-service">Typ masáže</label>
-    <select id="appointment-service" name="service" required><option value="">Vyberte masáž</option><option>Klasická masáž · 30 min</option><option>Klasická masáž · 45 min</option><option>Klasická masáž · 60 min</option><option>Klasická masáž · 90 min</option><option>Mäkké techniky · 30 min</option><option>Bankovanie · 45 min</option><option>Bankovanie · 60 min</option></select>
-    <div class="form-row">
+    <label for="appointment-service">Typ masáže alebo poukaz</label>
+    <select id="appointment-service" name="service" required><option value="">Vyberte masáž alebo poukaz</option><option data-voucher>Darčekový poukaz – vianočný</option><option data-voucher>Darčekový poukaz – celoročný</option><option>Klasická masáž · 30 min</option><option>Klasická masáž · 45 min</option><option>Klasická masáž · 60 min</option><option>Klasická masáž · 90 min</option><option>Mäkké techniky · 30 min</option><option>Bankovanie · 45 min</option><option>Bankovanie · 60 min</option></select>
+    <div id="appointment-voucher-fields" style="display:none;margin-bottom:12px"><label for="appointment-voucher-details">Druh masáže alebo hodnota poukazu (nepovinné)</label><input id="appointment-voucher-details" name="voucher_details" maxlength="160" disabled placeholder="Napr. klasická masáž 60 min alebo 40 €"></div>
+    <div class="form-row" id="appointment-slot-fields">
       <div><label for="appointment-date">Preferovaný dátum</label><input id="appointment-date" name="date" type="date" required></div>
       <div><label for="appointment-time">Preferovaný čas</label><input id="appointment-time" name="time" type="time" required></div>
     </div>
@@ -56,6 +57,28 @@
 (() => {
   const form = document.getElementById('appointment-request');
   const date = form.elements.date;
+  const time = form.elements.time;
+  const service = form.elements.service;
+  const details = form.elements.voucher_details;
+  const isVoucher = () => service.selectedOptions[0]?.hasAttribute('data-voucher') === true;
+  const syncRequestType = () => {
+    const voucher = isVoucher();
+    const slot = document.getElementById('appointment-slot-fields');
+    slot.style.display = voucher ? 'none' : '';
+    date.disabled = time.disabled = voucher;
+    date.required = time.required = !voucher;
+    details.disabled = !voucher;
+    document.getElementById('appointment-voucher-fields').style.display = voucher ? '' : 'none';
+    document.getElementById('appointment-info').textContent = voucher ? "Otvorte a odošlite pripravený e-mail. Majka vám potvrdí podrobnosti a spôsob prevzatia poukazu. Web údaje neukladá do databázy. Neuvádzajte zdravotné údaje." : "Otvorte a odošlite pripravený e-mail. Údaje slúžia na vybavenie žiadosti; web ich neukladá do databázy. Termín platí po potvrdení od Majky. Neuvádzajte zdravotné údaje.";
+    form.querySelector('button[type="submit"]').textContent = voucher ? "Otvoriť e-mail so žiadosťou o poukaz" : "Otvoriť e-mail so žiadosťou";
+  };
+  if (new URLSearchParams(location.search).get('request') === 'voucher') {
+    const option = service.querySelector('option[data-voucher]');
+    if (option) service.value = option.value;
+  }
+  service.addEventListener('change', syncRequestType);
+  window.addEventListener('pageshow', syncRequestType);
+  syncRequestType();
   const setMinimumDate = () => {
     const now = new Date();
     const pad = value => String(value).padStart(2, '0');
@@ -74,7 +97,7 @@
       const label = form.elements.namedItem(name).labels[0].textContent.trim();
       lines.push(label + ': ' + value.trim());
     }
-    const subject = document.getElementById('appointment-title').textContent + ' – Masáže Majka';
+    const subject = (isVoucher() ? "Žiadosť o darčekový poukaz" : "Žiadosť o termín") + ' – Masáže Majka';
     const recipient = 'majahulmanova@gmail.com';
     const body = lines.join('\r\n');
     const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
