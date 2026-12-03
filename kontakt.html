@@ -28,7 +28,12 @@
   <form id="appointment-request" method="dialog" aria-describedby="appointment-info">
     <label for="appointment-service">Typ masáže alebo poukaz</label>
     <select id="appointment-service" name="service" required><option value="">Vyberte masáž alebo poukaz</option><option data-voucher>Darčekový poukaz – vianočný</option><option data-voucher>Darčekový poukaz – celoročný</option><option>Klasická masáž · 30 min</option><option>Klasická masáž · 45 min</option><option>Klasická masáž · 60 min</option><option>Klasická masáž · 90 min</option><option>Mäkké techniky · 30 min</option><option>Bankovanie · 45 min</option><option>Bankovanie · 60 min</option></select>
-    <div id="appointment-voucher-fields" style="display:none;margin-bottom:12px"><label for="appointment-voucher-details">Druh masáže alebo hodnota poukazu (nepovinné)</label><input id="appointment-voucher-details" name="voucher_details" maxlength="160" disabled placeholder="Napr. klasická masáž 60 min alebo 40 €"></div>
+    <div id="appointment-voucher-fields" style="display:none;margin-bottom:12px">
+      <label for="appointment-voucher-kind">Typ darčekového poukazu</label>
+      <select id="appointment-voucher-kind" name="voucher_kind" disabled><option value="">Vyberte typ poukazu</option><option data-kind="amount">Hodnotový poukaz – na ľubovoľnú sumu</option><option data-kind="massage">Poukaz na konkrétnu masáž</option></select>
+      <div id="appointment-voucher-amount-fields" style="display:none;margin-top:12px"><label for="appointment-voucher-amount">Hodnota poukazu (€)</label><input id="appointment-voucher-amount" name="voucher_amount" type="number" min="0.01" step="0.01" inputmode="decimal" disabled placeholder="Napr. 50"></div>
+      <div id="appointment-voucher-massage-fields" style="display:none;margin-top:12px"><label for="appointment-voucher-massage">Vyberte masáž podľa cenníka</label><select id="appointment-voucher-massage" name="voucher_massage" disabled><option value="">Vyberte masáž</option><option>Klasická masáž · 30 minút · 20 €</option><option>Klasická masáž · 45 minút · 30 €</option><option>Klasická masáž · 60 minút · 40 €</option><option>Klasická masáž · 90 minút · 55 €</option><option>Mäkké techniky · 30 minút · 30 €</option><option>Bankovanie · 45 minút · 35 €</option><option>Bankovanie · 60 minút · 45 €</option></select></div>
+    </div>
     <div class="form-row" id="appointment-slot-fields">
       <div><label for="appointment-date">Preferovaný dátum</label><input id="appointment-date" name="date" type="date" required></div>
       <div><label for="appointment-time">Preferovaný čas</label><input id="appointment-time" name="time" type="time" required></div>
@@ -59,7 +64,9 @@
   const date = form.elements.date;
   const time = form.elements.time;
   const service = form.elements.service;
-  const details = form.elements.voucher_details;
+  const kind = form.elements.voucher_kind;
+  const amount = form.elements.voucher_amount;
+  const massage = form.elements.voucher_massage;
   const isVoucher = () => service.selectedOptions[0]?.hasAttribute('data-voucher') === true;
   const syncRequestType = () => {
     const voucher = isVoucher();
@@ -67,7 +74,17 @@
     slot.style.display = voucher ? 'none' : '';
     date.disabled = time.disabled = voucher;
     date.required = time.required = !voucher;
-    details.disabled = !voucher;
+    kind.disabled = !voucher;
+    kind.required = voucher;
+    const mode = kind.selectedOptions[0]?.dataset.kind;
+    const showAmount = voucher && mode === 'amount';
+    const showMassage = voucher && mode === 'massage';
+    amount.disabled = !showAmount;
+    amount.required = showAmount;
+    massage.disabled = !showMassage;
+    massage.required = showMassage;
+    document.getElementById('appointment-voucher-amount-fields').style.display = showAmount ? '' : 'none';
+    document.getElementById('appointment-voucher-massage-fields').style.display = showMassage ? '' : 'none';
     document.getElementById('appointment-voucher-fields').style.display = voucher ? '' : 'none';
     document.getElementById('appointment-info').textContent = voucher ? "Otvorte a odošlite pripravený e-mail. Majka vám potvrdí podrobnosti a spôsob prevzatia poukazu. Web údaje neukladá do databázy. Neuvádzajte zdravotné údaje." : "Otvorte a odošlite pripravený e-mail. Údaje slúžia na vybavenie žiadosti; web ich neukladá do databázy. Termín platí po potvrdení od Majky. Neuvádzajte zdravotné údaje.";
     form.querySelector('button[type="submit"]').textContent = voucher ? "Otvoriť e-mail so žiadosťou o poukaz" : "Otvoriť e-mail so žiadosťou";
@@ -77,6 +94,7 @@
     if (option) service.value = option.value;
   }
   service.addEventListener('change', syncRequestType);
+  kind.addEventListener('change', syncRequestType);
   window.addEventListener('pageshow', syncRequestType);
   syncRequestType();
   const setMinimumDate = () => {
