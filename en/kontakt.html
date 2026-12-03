@@ -20,11 +20,12 @@
 <link rel="stylesheet" href="../style.css?v=20261104-verified"><link rel="stylesheet" href="../privacy.css?v=20261103"><link rel="canonical" href="https://majkamasaze.sk/en/kontakt.html"><link rel="alternate" hreflang="sk" href="https://majkamasaze.sk/kontakt.html"><link rel="alternate" hreflang="en" href="https://majkamasaze.sk/en/kontakt.html"><link rel="alternate" hreflang="x-default" href="https://majkamasaze.sk/kontakt.html"><link rel="stylesheet" href="../marble.css?v=20261104-unified-chocolate-v2"><link rel="stylesheet" href="../mobile.css?v=20261104-portrait-fix"><style>@media(min-width:1100px){.contact-share-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}</style><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 </head><body class="inner-luxury"><a class="skip" href="#obsah">Skip to content</a><header class="header"><div class="wrap nav"><a class="brand" href="index.html"><span class="flower"><svg class="lotus-icon" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 43C22 32 22 18 32 5c10 13 10 27 0 38Z"/><path d="M32 43C18 41 9 31 8 17c13 2 23 10 24 26Z"/><path d="M32 43c14-2 23-12 24-26-13 2-23 10-24 26Z"/><path d="M32 43C19 47 9 42 3 32c12-4 22-1 29 11Z"/><path d="M32 43c13 4 23-1 29-11-12-4-22-1-29 11Z"/></svg></span><span>Masáže <em>Majka</em></span></a><button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Open menu">☰</button><nav id="navigation" aria-label="Main navigation"><a href="o-mne.html">About me</a><a href="masaze.html">Massages & prices</a><a href="galeria.html">Gallery</a><a href="blog.html">Blog</a><a href="kontakt.html">Contact</a><span class="language-switch" aria-label="Language"><a lang="sk" href="../kontakt.html">SK</a> <span aria-hidden="true">|</span> <span aria-current="page">EN</span></span></nav></div></header><main id="obsah"><section class="section contact-section"><div class="wrap"><p class="eyebrow">CONTACT</p><h1 class="page-title">I look forward <i>to seeing you.</i></h1><div class="contact-grid"><div><span class="contact-label">FIND ME</span><h2 class="contact-heading">Tomášikova 34<br>821 01 Bratislava</h2><p>Hotel Student House premises<br>Parking: €2/hour; free 11:00–14:00</p><a class="underlink" href="https://www.google.com/maps/search/?api=1&query=Tom%C3%A1%C5%A1ikova+34+Bratislava">Open map →</a></div><div><span class="contact-label">BOOKING</span><h2 class="contact-heading">Appointments by arrangement</h2><p><strong>No fixed opening hours.</strong> I welcome clients by prior appointment at a time we agree together.</p><p>Please arrange an appointment directly with me by phone or email.</p></div><div><span class="contact-label">CALL ME</span><h2 class="contact-heading"><a href="tel:+421948669477">+421 948 669 477</a></h2><p style="margin-top:14px"><a class="underlink" href="https://wa.me/421948669477?text=Hello%2C%20I%20would%20like%20to%20arrange%20a%20massage%20appointment." target="_blank" rel="noopener noreferrer">Message me on WhatsApp ↗</a></p><span class="contact-label">EMAIL ME</span><p>majahulmanova@gmail.com</p></div></div><section class="form-panel" style="margin-block:32px" aria-labelledby="appointment-title">
-  <h2 id="appointment-title" style="scroll-margin-top:120px">Request an appointment</h2>
+  <h2 id="appointment-title" style="scroll-margin-top:120px">Request an appointment or gift voucher</h2>
   <form id="appointment-request" method="dialog" aria-describedby="appointment-info">
-    <label for="appointment-service">Massage type</label>
-    <select id="appointment-service" name="service" required><option value="">Choose a massage</option><option>Classic massage · 30 min</option><option>Classic massage · 45 min</option><option>Classic massage · 60 min</option><option>Classic massage · 90 min</option><option>Soft tissue techniques · 30 min</option><option>Cupping · 45 min</option><option>Cupping · 60 min</option></select>
-    <div class="form-row">
+    <label for="appointment-service">Massage type or gift voucher</label>
+    <select id="appointment-service" name="service" required><option value="">Choose a massage or voucher</option><option data-voucher>Christmas gift voucher</option><option data-voucher>Gift voucher – all year</option><option>Classic massage · 30 min</option><option>Classic massage · 45 min</option><option>Classic massage · 60 min</option><option>Classic massage · 90 min</option><option>Soft tissue techniques · 30 min</option><option>Cupping · 45 min</option><option>Cupping · 60 min</option></select>
+    <div id="appointment-voucher-fields" style="display:none;margin-bottom:12px"><label for="appointment-voucher-details">Massage type or voucher value (optional)</label><input id="appointment-voucher-details" name="voucher_details" maxlength="160" disabled placeholder="E.g. classic massage 60 min or €40"></div>
+    <div class="form-row" id="appointment-slot-fields">
       <div><label for="appointment-date">Preferred date</label><input id="appointment-date" name="date" type="date" required></div>
       <div><label for="appointment-time">Preferred time</label><input id="appointment-time" name="time" type="time" required></div>
     </div>
@@ -51,6 +52,28 @@
 (() => {
   const form = document.getElementById('appointment-request');
   const date = form.elements.date;
+  const time = form.elements.time;
+  const service = form.elements.service;
+  const details = form.elements.voucher_details;
+  const isVoucher = () => service.selectedOptions[0]?.hasAttribute('data-voucher') === true;
+  const syncRequestType = () => {
+    const voucher = isVoucher();
+    const slot = document.getElementById('appointment-slot-fields');
+    slot.style.display = voucher ? 'none' : '';
+    date.disabled = time.disabled = voucher;
+    date.required = time.required = !voucher;
+    details.disabled = !voucher;
+    document.getElementById('appointment-voucher-fields').style.display = voucher ? '' : 'none';
+    document.getElementById('appointment-info').textContent = voucher ? "Open and send your prepared email. Majka will confirm the voucher details and collection arrangements. The website does not store your details in a database. Please do not include health information." : "Open and send your prepared email. Your details are used to handle your request; the website does not store it in a database. Majka will confirm your appointment. Please do not include health information.";
+    form.querySelector('button[type="submit"]').textContent = voucher ? "Open gift voucher request email" : "Open appointment email";
+  };
+  if (new URLSearchParams(location.search).get('request') === 'voucher') {
+    const option = service.querySelector('option[data-voucher]');
+    if (option) service.value = option.value;
+  }
+  service.addEventListener('change', syncRequestType);
+  window.addEventListener('pageshow', syncRequestType);
+  syncRequestType();
   const setMinimumDate = () => {
     const now = new Date();
     const pad = value => String(value).padStart(2, '0');
@@ -69,7 +92,7 @@
       const label = form.elements.namedItem(name).labels[0].textContent.trim();
       lines.push(label + ': ' + value.trim());
     }
-    const subject = document.getElementById('appointment-title').textContent + ' – Masáže Majka';
+    const subject = (isVoucher() ? "Gift voucher request" : "Appointment request") + ' – Masáže Majka';
     const recipient = 'majahulmanova@gmail.com';
     const body = lines.join('\r\n');
     const mobileDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
