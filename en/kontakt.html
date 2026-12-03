@@ -25,10 +25,12 @@
     <label for="appointment-service">Massage type or gift voucher</label>
     <select id="appointment-service" name="service" required><option value="">Choose a massage or voucher</option><option data-voucher>Christmas gift voucher</option><option data-voucher>Gift voucher – all year</option><option>Classic massage · 30 min</option><option>Classic massage · 45 min</option><option>Classic massage · 60 min</option><option>Classic massage · 90 min</option><option>Soft tissue techniques · 30 min</option><option>Cupping · 45 min</option><option>Cupping · 60 min</option></select>
     <div id="appointment-voucher-fields" style="display:none;margin-bottom:12px">
-      <label for="appointment-voucher-kind">Gift voucher type</label>
-      <select id="appointment-voucher-kind" name="voucher_kind" disabled><option value="">Choose voucher type</option><option data-kind="amount">Value voucher – €100 or €200</option><option data-kind="massage">Voucher for a specific massage</option></select>
-      <div id="appointment-voucher-amount-fields" style="display:none;margin-top:12px"><label for="appointment-voucher-amount">Voucher value (€)</label><select id="appointment-voucher-amount" name="voucher_amount" disabled><option value="">Choose voucher value</option><option>100 €</option><option>200 €</option></select></div>
-      <div id="appointment-voucher-massage-fields" style="display:none;margin-top:12px"><label for="appointment-voucher-massage">Choose a massage from the price list</label><select id="appointment-voucher-massage" name="voucher_massage" disabled><option value="">Choose a massage</option><option>Classical massage · 30 minutes · €20</option><option>Classical massage · 45 minutes · €30</option><option>Classical massage · 60 minutes · €40</option><option>Classical massage · 90 minutes · €55</option><option>Soft tissue techniques · 30 minutes · €30</option><option>Cupping · 45 minutes · €35</option><option>Cupping · 60 minutes · €45</option></select></div>
+      <label for="appointment-voucher-choice">Massage or gift voucher value</label>
+      <select id="appointment-voucher-choice" name="voucher_choice" disabled>
+        <option value="">Choose a gift voucher</option>
+        <optgroup label="Value vouchers"><option>Gift voucher – €100</option><option>Gift voucher – €200</option></optgroup>
+        <optgroup label="Massage vouchers"><option>Classical massage · 30 minutes · €20</option><option>Classical massage · 45 minutes · €30</option><option>Classical massage · 60 minutes · €40</option><option>Classical massage · 90 minutes · €55</option><option>Soft tissue techniques · 30 minutes · €30</option><option>Cupping · 45 minutes · €35</option><option>Cupping · 60 minutes · €45</option></optgroup>
+      </select>
     </div>
     <div class="form-row" id="appointment-slot-fields">
       <div><label for="appointment-date">Preferred date</label><input id="appointment-date" name="date" type="date" required></div>
@@ -59,9 +61,7 @@
   const date = form.elements.date;
   const time = form.elements.time;
   const service = form.elements.service;
-  const kind = form.elements.voucher_kind;
-  const amount = form.elements.voucher_amount;
-  const massage = form.elements.voucher_massage;
+  const choice = form.elements.voucher_choice;
   const isVoucher = () => service.selectedOptions[0]?.hasAttribute('data-voucher') === true;
   const syncRequestType = () => {
     const voucher = isVoucher();
@@ -69,17 +69,8 @@
     slot.style.display = voucher ? 'none' : '';
     date.disabled = time.disabled = voucher;
     date.required = time.required = !voucher;
-    kind.disabled = !voucher;
-    kind.required = voucher;
-    const mode = kind.selectedOptions[0]?.dataset.kind;
-    const showAmount = voucher && mode === 'amount';
-    const showMassage = voucher && mode === 'massage';
-    amount.disabled = !showAmount;
-    amount.required = showAmount;
-    massage.disabled = !showMassage;
-    massage.required = showMassage;
-    document.getElementById('appointment-voucher-amount-fields').style.display = showAmount ? '' : 'none';
-    document.getElementById('appointment-voucher-massage-fields').style.display = showMassage ? '' : 'none';
+    choice.disabled = !voucher;
+    choice.required = voucher;
     document.getElementById('appointment-voucher-fields').style.display = voucher ? '' : 'none';
     document.getElementById('appointment-info').textContent = voucher ? "Open and send your prepared email. Majka will confirm the voucher details and collection arrangements. The website does not store your details in a database. Please do not include health information." : "Open and send your prepared email. Your details are used to handle your request; the website does not store it in a database. Majka will confirm your appointment. Please do not include health information.";
     form.querySelector('button[type="submit"]').textContent = voucher ? "Open gift voucher request email" : "Open appointment email";
@@ -89,7 +80,6 @@
     if (option) service.value = option.value;
   }
   service.addEventListener('change', syncRequestType);
-  kind.addEventListener('change', syncRequestType);
   window.addEventListener('pageshow', syncRequestType);
   syncRequestType();
   const setMinimumDate = () => {
